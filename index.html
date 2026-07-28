@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أساسيات بايثون — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C9A227; --gold-dim:#8a6f1c; --gold-glow:#e6c25a;
+  --nile:#1B4B43; --nile-light:#2f7367;
+  --rust:#C1502E;
+  --bg:#FAF6EC; --bg-alt:#F1EADA; --card:#FFFFFF;
+  --ink:#221E17; --ink-soft:#6b6255; --ink-faint:#a49a87;
+  --line:#E4DAC4;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(34,30,23,.05), 0 8px 24px rgba(34,30,23,.06);
+}
+[data-mode="dark"]{
+  --bg:#12100C; --bg-alt:#1A1712; --card:#1E1B15;
+  --ink:#F3EEE1; --ink-soft:#B8AE99; --ink-faint:#726A5A;
+  --line:#332D22;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',sans-serif;transition:background .3s,color .3s;}
+h1,h2,h3,.font-display{font-family:'Cairo',sans-serif;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
+@media (max-width:900px){.app{grid-template-columns:1fr;} .sidebar{display:none;} .sidebar.open{display:flex;position:fixed;inset:0;z-index:50;width:100%;overflow:auto;}}
+
+.sidebar{background:var(--bg-alt);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:1.5rem 1.25rem;gap:1.25rem;position:sticky;top:0;height:100vh;overflow:auto;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-name{font-family:'Cairo',sans-serif;font-weight:800;font-size:16px;line-height:1.2;}
+.brand-name span{display:block;font-size:11px;font-weight:500;color:var(--gold-dim);letter-spacing:.3px;}
+[data-mode="dark"] .brand-name span{color:var(--gold-glow);}
+
+.progress-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);}
+.progress-box .pct{font-family:'IBM Plex Mono';font-weight:600;font-size:20px;}
+.progress-track{height:7px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;background:var(--gold);border-radius:6px;transition:width .3s;}
+
+.nav{display:flex;flex-direction:column;gap:2px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--ink-soft);font-weight:700;font-size:13.5px;border:none;background:transparent;text-align:right;width:100%;transition:background .15s,color .15s;}
+.nav-item:hover{background:var(--card);color:var(--ink);}
+.nav-item.active{background:var(--nile);color:#fff;}
+.nav-item .chk{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;}
+.nav-item.active .chk{border-color:rgba(255,255,255,.5);}
+.nav-item .chk.done{background:var(--gold);border-color:var(--gold);}
+
+.main{padding:1.5rem 2.25rem 4rem;max-width:900px;width:100%;}
+@media (max-width:900px){.main{padding:1.1rem 1.1rem 3rem;}}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;}
+.topbar h1{margin:0;font-size:20px;font-weight:800;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);box-shadow:var(--shadow);flex-shrink:0;}
+.icon-btn:hover{color:var(--gold-dim);}
+.menu-toggle{display:none;}
+@media (max-width:900px){.menu-toggle{display:flex;}}
+
+.section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px;scroll-margin-top:16px;}
+.section h2{margin:0 0 12px;font-size:18px;font-weight:800;color:var(--nile-light);display:flex;align-items:center;gap:10px;justify-content:space-between;}
+.section h3{margin:20px 0 8px;font-size:14.5px;font-weight:700;}
+.section p{line-height:1.85;font-size:14.5px;margin:0 0 10px;}
+.section ul{margin:0 0 10px;padding-right:20px;line-height:1.85;font-size:14.5px;}
+
+.mark-btn{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink-faint);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mark-btn.done{background:var(--gold);border-color:var(--gold);color:#fff;}
+
+pre{background:var(--bg-alt);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0 0 12px;direction:ltr;text-align:left;}
+code{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#5a4d2f;line-height:1.6;}
+[data-mode="dark"] code{color:#e6c25a;}
+
+table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:13.5px;}
+th{background:var(--nile);color:#fff;padding:9px 12px;text-align:right;font-weight:700;}
+td{padding:9px 12px;border-bottom:1px solid var(--line);}
+tr:last-child td{border-bottom:none;}
+
+.callout{background:linear-gradient(90deg,#C9A22712,transparent);border-right:3px solid var(--gold);padding:10px 14px;border-radius:8px;font-size:13.5px;margin:0 0 12px;}
+.search-box{background:var(--bg-alt);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink);width:100%;margin-bottom:10px;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+        <path d="M20 3 L6 16 L14 17 L4 27 L15 25 L11 36 L20 28 L29 36 L25 25 L36 27 L26 17 L34 16 Z" fill="#C9A227"/>
+        <circle cx="20" cy="17" r="2.4" fill="#12100C"/>
+      </svg>
+      <div class="brand-name">أساسيات بايثون<span>ملخص تفاعلي 🦅</span></div>
+    </div>
+
+    <div class="progress-box">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:12px;color:var(--ink-soft);">نسبة المراجعة</span>
+        <span class="pct" id="pctText">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="pctFill" style="width:0%"></div></div>
+    </div>
+
+    <input class="search-box" id="searchBox" type="text" placeholder="دور في المحتوى...">
+
+    <nav class="nav" id="nav">
+      <button class="nav-item" data-target="s1"><span class="chk" data-mark="s1"></span>ما هي البرمجة؟</button>
+      <button class="nav-item" data-target="s2"><span class="chk" data-mark="s2"></span>لغة البرمجة</button>
+      <button class="nav-item" data-target="s3"><span class="chk" data-mark="s3"></span>تشغيل الكود</button>
+      <button class="nav-item" data-target="s4"><span class="chk" data-mark="s4"></span>تركيب الجمل والعوامل</button>
+      <button class="nav-item" data-target="s5"><span class="chk" data-mark="s5"></span>أنواع الأخطاء</button>
+      <button class="nav-item" data-target="s6"><span class="chk" data-mark="s6"></span>المتغيرات والبيانات</button>
+      <button class="nav-item" data-target="s7"><span class="chk" data-mark="s7"></span>الكود الشرطي</button>
+      <button class="nav-item" data-target="s8"><span class="chk" data-mark="s8"></span>الدوال (Functions)</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="القائمة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <h1>ملخص أساسيات البرمجة بلغة بايثون</h1>
+      <button class="icon-btn" id="modeToggle" aria-label="الوضع الليلي">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      </button>
+    </div>
+
+    <section class="section" id="s1">
+      <h2>ما هي البرمجة؟ <button class="mark-btn" data-mark-btn="s1">✓</button></h2>
+      <p>البرمجة هي عملية تحويل أفكار إلى أوامر يستطيع الكمبيوتر فهمها وتنفيذها، بتعليمات محددة ومتسلسلة.</p>
+      <ul>
+        <li>الكمبيوتر ينفذ الأوامر كما كُتبت بالظبط؛ لو فيها خطأ، هيظهر Error.</li>
+        <li>التعليمات متسلسلة، يعني ترتيب الخطوات بيأثر على النتيجة.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="s2">
+      <h2>ما هي لغة البرمجة؟ <button class="mark-btn" data-mark-btn="s2">✓</button></h2>
+      <p>عشان نديله أوامر بنستخدم لغة برمجة، وكل لغة ليها طريقة كتابة وبناء وقواعد ودلالات مختلفة.</p>
+      <h3>مثال جملة Hello, World! بأكتر من لغة</h3>
+      <p style="font-weight:700;">C++</p>
+      <pre><code>#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; "Hello World!";
+    return 0;
+}</code></pre>
+      <p style="font-weight:700;">JavaScript</p>
+      <pre><code>document.write('Hello, World!');</code></pre>
+      <p style="font-weight:700;">Python</p>
+      <pre><code>print('Hello, world!')</code></pre>
+      <h3>ليه فيه أكتر من لغة برمجة؟</h3>
+      <p>كل لغة ليها نقاط قوة وضعف؛ بعضها لبرمجة الأجهزة نفسها، وبعضها للحسابات الرياضية المعقدة. أي لغة برمجة بتتحول للغة الآلة (سلسلة من الأرقام)، وهي معقدة جدًا للبشر.</p>
+    </section>
+
+    <section class="section" id="s3">
+      <h2>كيفية تشغيل الكود <button class="mark-btn" data-mark-btn="s3">✓</button></h2>
+      <p>فيه 3 طرق لترجمة لغة البرمجة للغة الآلة:</p>
+      <table>
+        <tr><th>الطريقة</th><th>الوصف</th><th>أمثلة لغات</th></tr>
+        <tr><td>تجميع (Compile)</td><td>يقرأ الكود بالكامل أولاً ثم ينفذه</td><td>C، C++، Objective-C</td></tr>
+        <tr><td>تفسير (Interpret)</td><td>يقرأ الكود سطر سطر وينفذه أول بأول</td><td>PHP، JavaScript</td></tr>
+        <tr><td>مزيج (Combination)</td><td>مزيج بين الطريقتين</td><td>C#، Java، Python</td></tr>
+      </table>
+    </section>
+
+    <section class="section" id="s4">
+      <h2>تركيب الجمل والعوامل <button class="mark-btn" data-mark-btn="s4">✓</button></h2>
+      <h3>الـ Statements</h3>
+      <p>هي قواعد الأساس لأي برنامج — الإجراءات الفردية اللي عايز البرنامج ينفذها، وبدونها مفيش برنامج. بتتكون من:</p>
+      <ul>
+        <li>كلمات رئيسية (Keywords)</li>
+        <li>تعبيرات (Expressions)</li>
+        <li>عوامل (Operators)</li>
+      </ul>
+      <h3>العوامل الحسابية (Operators)</h3>
+      <p>العوامل الحسابية: <code>+ - * /</code> — بتاخد مدخلات (أرقام) وتعمل عليها عمليات حسابية.</p>
+      <div class="callout">مثال: <code>3 + 2 * 6</code> — الناتج الصح هو <b>15</b> مش 30، لأن الضرب له أولوية أعلى من الجمع.</div>
+      <p>ترتيب أولوية العمليات:</p>
+      <ul>
+        <li>العمليات جوه الأقواس ()</li>
+        <li>الأس (Exponents)</li>
+        <li>الجذور</li>
+        <li>الضرب والقسمة</li>
+        <li>الجمع والطرح</li>
+      </ul>
+    </section>
+
+    <section class="section" id="s5">
+      <h2>أنواع الأخطاء (Errors) <button class="mark-btn" data-mark-btn="s5">✓</button></h2>
+      <table>
+        <tr><th>النوع</th><th>يحصل إمتى</th><th>مثال</th></tr>
+        <tr><td>Syntax Error</td><td>لما تنكسر قاعدة في اللغة</td><td><code>print(Hello, world)</code> بدون علامات تنصيص</td></tr>
+        <tr><td>Runtime Error</td><td>لما الكمبيوتر مايقدرش ينفذ الكود</td><td><code>10 * (2/0)</code> — قسمة على صفر</td></tr>
+        <tr><td>Semantic Error</td><td>لما الناتج يطلع مش متوقع</td><td><code>print("Hello, name")</code> بدل قيمة المتغير</td></tr>
+      </table>
+    </section>
+
+    <section class="section" id="s6">
+      <h2>المتغيرات وأنواع البيانات <button class="mark-btn" data-mark-btn="s6">✓</button></h2>
+      <h3>المتغير (Variable)</h3>
+      <p>حاوية بتحفظ جواها بيانات، وليها اسم وقيمة. الكمبيوتر بيدي مساحة في الذاكرة عشان يخزن بيانات المتغير.</p>
+      <pre><code>age = 22</code></pre>
+      <ul>
+        <li><code>age</code> هو اسم المتغير (Variable name)</li>
+        <li><code>22</code> هي قيمة المتغير (Variable value)</li>
+        <li>علامة <code>=</code> معناها حط القيمة اللي على اليمين جوه المتغير اللي على الشمال، مش يساوي بالمعنى الرياضي.</li>
+      </ul>
+      <h3>نوع البيانات (Data Type)</h3>
+      <ul>
+        <li><b>Integer (int):</b> رقم صحيح، سالب أو موجب أو صفر.</li>
+        <li><b>String (str):</b> سلسلة من الحروف.</li>
+      </ul>
+      <p>لمعرفة نوع البيانات بنستخدم الدالة <code>type()</code>.</p>
+      <h3>Statically vs Dynamically Typed</h3>
+      <table>
+        <tr><th>النوع</th><th>الوصف</th><th>لغات</th></tr>
+        <tr><td>Statically Typed</td><td>لازم تحدد نوع البيانات قبل الاستخدام؛ كود أكبر بس جودة أعلى</td><td>C#، C++، Java</td></tr>
+        <tr><td>Dynamically Typed</td><td>مش لازم تحدد النوع؛ كود أقل بس جودة أقل</td><td>Python، JavaScript</td></tr>
+      </table>
+      <h3>قواعد تسمية المتغيرات</h3>
+      <ul>
+        <li>تحتوي على أحرف وأرقام وشرطات سفلية فقط.</li>
+        <li>ممنوع المسافات.</li>
+        <li>حساسة لحالة الحرف (Case-sensitive).</li>
+        <li>ما ينفعش تكون كلمة محجوزة زي <code>print</code> أو <code>if</code>.</li>
+      </ul>
+      <h3>السلسلة (String)</h3>
+      <p>سلسلة من الأحرف — بتتعرّف بين <code>" "</code> أو <code>' '</code>. لو عايز تحط كلمة بين علامتين مزدوجتين جوه الـ String، استخدم علامات مفردة للـ String نفسها والعكس:</p>
+      <pre><code>print(' Hello "Ali" ')
+print(" Hello 'Ali' ")</code></pre>
+      <h3>التعليقات (Comments)</h3>
+      <p>ملاحظات بتسيبها لنفسك أو لغيرك عشان الكود يبقى مفهوم أكتر، وبتمنع سطر من التنفيذ:</p>
+      <pre><code># Greet the user</code></pre>
+    </section>
+
+    <section class="section" id="s7">
+      <h2>الكود الشرطي (Conditional Code) <button class="mark-btn" data-mark-btn="s7">✓</button></h2>
+      <p>التعبير الشرطي (Boolean Expression): أي تعبير بينقسم لصواب أو خطأ — زي سؤال إجابته نعم أو لأ.</p>
+      <h3>Relational Operators</h3>
+      <table>
+        <tr><th>الرمز</th><th>العملية</th><th>مثال</th></tr>
+        <tr><td><code>==</code></td><td>يساوي</td><td><code>3 == 3</code> → True</td></tr>
+        <tr><td><code>!=</code></td><td>لا يساوي</td><td><code>3 != 3</code> → False</td></tr>
+        <tr><td><code>&lt;</code></td><td>أقل من</td><td><code>3 &lt; 4</code> → True</td></tr>
+        <tr><td><code>&gt;</code></td><td>أكبر من</td><td><code>3 &gt; 4</code> → False</td></tr>
+        <tr><td><code>&gt;=</code></td><td>أكبر من أو يساوي</td><td><code>3 &gt;= 3</code> → True</td></tr>
+        <tr><td><code>&lt;=</code></td><td>أقل من أو يساوي</td><td><code>3 &lt;= 4</code> → True</td></tr>
+      </table>
+      <h3>if / else / elif</h3>
+      <pre><code>if 5 &gt; 6:
+    print("5 is greater than 6")
+elif 5 == 6:
+    print("5 is equal to 6")
+else:
+    print("5 is less than 6")</code></pre>
+      <p>لو الشرط الأول ملهوش تحقق، الكود بيتحقق من <code>elif</code> اللي بعده، ولو ولا شرط اتحقق بيروح على <code>else</code>.</p>
+    </section>
+
+    <section class="section" id="s8">
+      <h2>الدوال (Functions) <button class="mark-btn" data-mark-btn="s8">✓</button></h2>
+      <p>مجموعة من الأوامر والعبارات مجمعة في مكان واحد، بتتنفذ لما تُستدعى. نوعين من الدوال:</p>
+      <ul>
+        <li><b>Built-in functions:</b> جاهزة في اللغة زي <code>int()</code> و <code>type()</code>.</li>
+        <li><b>User defined functions:</b> بيعملها المبرمج بنفسه؛ بتسهّل قراءة الكود وتزود إعادة الاستخدام.</li>
+      </ul>
+      <h3>تعريف الدالة</h3>
+      <pre><code>def my_function():
+    print("Hello from a function")
+
+my_function()</code></pre>
+      <h3>Parameters و Arguments</h3>
+      <pre><code>def my_function(fname, lname):
+    print(fname + " " + lname)
+
+my_function("Emil", "Refsnes")</code></pre>
+      <ul>
+        <li><b>Parameters:</b> متغيرات جوه أقواس تعريف الدالة، بتدي الدالة مدخلات.</li>
+        <li><b>Arguments:</b> القيم اللي بترسلها للدالة وقت استدعائها.</li>
+      </ul>
+      <h3>return</h3>
+      <p>بترجع قيمة من الدالة وبتنهي تنفيذها؛ بتستخدم عشان تاخد ناتج الدالة وتستعمله في عمليات أو دوال تانية.</p>
+      <pre><code>def add_numbers(a, b):
+    result = a + b
+    return result
+
+sum_result = add_numbers(5, 3)
+
+def multiply_numbers(x, y):
+    multiply_result = x * y
+    return multiply_result
+
+print(multiply_numbers(5, sum_result))</code></pre>
+    </section>
+  </main>
+</div>
+
+<script>
+const sections = ['s1','s2','s3','s4','s5','s6','s7','s8'];
+let marked = {};
+
+function updateProgress(){
+  const done = sections.filter(s=>marked[s]).length;
+  const pct = Math.round((done/sections.length)*100);
+  document.getElementById('pctText').textContent = pct + '%';
+  document.getElementById('pctFill').style.width = pct + '%';
+}
+
+document.querySelectorAll('[data-mark-btn]').forEach(btn=>{
+  btn.onclick = ()=>{
+    const id = btn.dataset.markBtn;
+    marked[id] = !marked[id];
+    btn.classList.toggle('done', marked[id]);
+    document.querySelector(`[data-mark="${id}"]`).classList.toggle('done', marked[id]);
+    document.querySelector(`[data-mark="${id}"]`).textContent = marked[id] ? '✓' : '';
+    updateProgress();
+  };
+});
+
+document.getElementById('nav').addEventListener('click', e=>{
+  const btn = e.target.closest('.nav-item');
+  if(!btn) return;
+  const target = document.getElementById(btn.dataset.target);
+  target.scrollIntoView({behavior:'smooth', block:'start'});
+  if(window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+});
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.target===entry.target.id));
+    }
+  });
+}, {rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(id=> observer.observe(document.getElementById(id)));
+
+document.getElementById('menuToggle').onclick = ()=> document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('modeToggle').onclick = ()=>{
+  const html = document.documentElement;
+  html.setAttribute('data-mode', html.getAttribute('data-mode')==='dark' ? 'light' : 'dark');
+};
+
+document.getElementById('searchBox').addEventListener('input', e=>{
+  const q = e.target.value.trim();
+  if(!q){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('hidden')); return; }
+  document.querySelectorAll('.section').forEach(s=>{
+    s.classList.toggle('hidden', !s.textContent.includes(q));
+  });
+});
+
+updateProgress();
+</script>
+</body>
+</html>
